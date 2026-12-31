@@ -302,8 +302,8 @@ Disallow: /
 ## Where it came from
 
 Version 1 was my final project for [CS50x](https://cs50.harvard.edu/x/) 2026.
-Version 2 is a rewrite with new checks and a new interface. I built it with help from
-Claude Code.
+Version 2 is a rewrite with new checks and a new interface. I directed it, and Claude Code
+wrote most of the code.
 
 The MIT license lets you copy, change and sell your own version, as long as you keep the license
 notice. The fonts, Gabarito and Instrument Sans, use the SIL Open Font License.
