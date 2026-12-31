@@ -30,8 +30,9 @@ Restart Doorway after a change, then press **Check again** on a business.
 A new column in `schema.sql` only appears in a new database. If you already have one, back it up
 and add the column there with `ALTER TABLE` too.
 
-The live demo has its own small copy of the ranking rules in `demo/api.js`, because it runs with
-no server. If you change the ranking and use the demo, change both.
+The live demo has its own copies of the ranking rules (`demo/api.js`) and the scoring rules
+(`demo/checks.js`), because it does that work in the visitor's browser. If you change the rules and
+use the demo, change both.
 
 ## Example 1: add your own clue
 

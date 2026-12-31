@@ -6,7 +6,7 @@
 
 ### [Try the live demo](https://doorway-demo.pages.dev)
 
-There's nothing to install, and every business in it is invented.
+There's nothing to install, and the street you start on is invented. Type in a real website and it lands on the street with its score.
 
 If you sell websites to local businesses in person, the best visit is a solid
 business with a tired website. Doorway takes a list of businesses, reads each
@@ -142,7 +142,19 @@ established score much better.
 | `.venv/bin/python demo/build.py` | `.venv\Scripts\python demo\build.py` |
 | `.venv/bin/python -m http.server 8000 -d demo/dist` | `.venv\Scripts\python -m http.server 8000 -d demo\dist` |
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. That copy has everything except the box for real websites, which needs
+a small server function. To try that too, with [Node.js](https://nodejs.org) installed, run
+`npx wrangler pages dev dist --kv LIMITS` inside the `demo` folder.
+
+<details>
+<summary>How the demo reads a real website</summary>
+
+`demo/functions/check.js` fetches one homepage, following robots.txt, and the visitor's browser scores it.
+It takes 10 sites a day from each visitor and 300 a day in all, and it refuses anything that isn't a public
+website. It keeps a page for up to an hour so the same site isn't fetched twice, and counts visitors by a
+scrambled code that is deleted after two days.
+
+</details>
 
 ### Turn on photos and the AI look (optional)
 
@@ -272,7 +284,7 @@ flowchart LR
 | `doorway/lists.py` | Turns a pasted list or CSV into businesses |
 | `doorway/app.py`, `schema.sql` | Flask routes and the SQLite tables |
 | `doorway/static/street.js` | Draws every shop as an SVG from its name and scores |
-| `demo/` | Builds the live demo by running the real checks on invented homepages |
+| `demo/` | Builds the live demo, and reads the real websites people try in it |
 
 There is no JavaScript framework and no build step.
 

@@ -56,6 +56,10 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .brand { display: flex; align-items: center; gap: 9px; font-size: 25px; }
 .demo { padding-bottom: 6px; font-size: 15px; }
 .bar { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; padding-top: 14px; }
+.lead { margin-top: 10px; max-width: 46ch; font-size: 18px; text-wrap: balance; }
+.try { margin-top: 18px; max-width: 460px; }
+.try .row { flex-wrap: nowrap; margin-top: 6px; }
+.try input { flex: 1; height: 44px; border: 0; border-radius: 8px; padding: 0 12px; background: var(--field); color: var(--ink); }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools input, .tools select { height: 44px; border: 0; border-radius: 8px; padding: 0 12px; background: var(--field); color: var(--ink); max-width: 100%; }
 .tools input { width: 210px; }
@@ -170,7 +174,6 @@ dialog form > .button { justify-self: start; }
 @media (min-width: 1000px) { .bar { flex-wrap: nowrap; } .tools { flex: none; } }
 @media (max-width: 860px) {
   #board { grid-template-columns: minmax(0, 1fr); }
-  #detail { order: -1; }
 }
 @media (max-width: 560px) {
   .wide-only { display: none; }

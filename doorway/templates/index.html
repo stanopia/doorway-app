@@ -27,9 +27,12 @@
       <button type="button" class="button solid" data-add aria-label="Add businesses">Add<span class="wide-only">&nbsp;businesses</span></button>
     </div>
   </header>
-  {% if demo %}<p class="demo">This is a live demo. Every business and website in it is invented, and your changes stay in your browser.</p>{% endif %}
+  {% if demo %}<p class="demo">A live demo. The shops on this street are invented, and your changes stay in your browser. Only a website you check is sent to be read.</p>{% endif %}
   <div class="bar">
-    <h1>Which door do you knock on first?</h1>
+    <div><h1>Which door do you knock on first?</h1>
+    {% if demo %}<p class="lead">For people who sell websites in person: find the solid businesses with tired websites.</p>
+    <form id="try-form" class="try"><label for="try">See where a real website lands</label>
+      <div class="row"><input id="try" name="website" maxlength="200" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourfavoriteshop.com" required><button class="button solid">Check it</button></div></form>{% endif %}</div>
     <div class="tools" id="tools" hidden>
       <input type="search" id="q" placeholder="Find a name or trade" aria-label="Find a name or trade">
       <select id="show" aria-label="Show"><option value="all">All doors</option><option value="todo">Not visited</option><option value="visited">Visited</option><option value="look">Needs your look</option></select>
@@ -57,7 +60,7 @@
   <div class="title"><h2 id="add-title">Add businesses</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
   <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" id="tab-one" aria-controls="one-form" aria-selected="true">One business</button><button type="button" role="tab" id="tab-list" aria-controls="list-form" aria-selected="false">A whole list</button></div>
   <form id="one-form" role="tabpanel" aria-labelledby="tab-one">
-    {% if demo %}<p class="small">The demo can’t visit real websites, so it scores only what you type here. The app you run yourself reads the site.</p>{% endif %}
+    {% if demo %}<p class="small">The demo reads one homepage at a time, up to 10 a day. The app you run yourself has no limit, and it can take photos too.</p>{% endif %}
     <div class="fields"><label>Name<input name="name" maxlength="200" autocomplete="off"></label><label>Trade<input name="trade" maxlength="200" autocomplete="off" placeholder="Bakery"></label>
     <label class="wide">Website<input name="website" maxlength="200" inputmode="url" autocomplete="off" autocapitalize="none" placeholder="callowaybakery.example"><small>Leave it blank if they don’t have one.</small></label>
     <label>Google reviews<input name="reviews" inputmode="numeric" pattern="[0-9,]*" title="A number" autocomplete="off"></label><label>Years open<input name="years" inputmode="numeric" pattern="[0-9]*" title="A number" autocomplete="off"></label></div>

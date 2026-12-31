@@ -71,7 +71,8 @@ def build(photos: bool = False, live_at: str = "") -> None:
     version = hashlib.sha256("".join(data).encode()).hexdigest()[:8]
     (DIST / "static" / "data.js").write_text(
         f"export const version = '{version}';\nexport const businesses = {data[0]};\nexport const spares = {data[1]};\n", encoding="utf-8")
-    shutil.copy(HERE / "api.js", DIST / "static" / "api.js")
+    for script in ("api.js", "checks.js"):
+        shutil.copy(HERE / script, DIST / "static" / script)
     env = Environment(loader=FileSystemLoader(ROOT / "doorway" / "templates"), autoescape=True)
     sample = "\n".join(f"{b['name']}, {b['website'].split('://')[1]}" for b in groups[1])
     (DIST / "index.html").write_text(env.get_template("index.html").render(
@@ -81,7 +82,10 @@ def build(photos: bool = False, live_at: str = "") -> None:
 def make_ready_for_the_web() -> None:
     shutil.copy(ROOT / "docs" / "share.png", DIST / "static" / "share.png")
     # Cloudflare reads this file. The invented shops shouldn't turn up in searches.
-    (DIST / "_headers").write_text("/sites/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
+    (DIST / "_headers").write_text(
+        "/*\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n"
+        "/sites/*\n  ! Content-Security-Policy\n  X-Robots-Tag: noindex\n", encoding="utf-8")
 
 
 def take_photos(pages: dict[str, str]) -> None:

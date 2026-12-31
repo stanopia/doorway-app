@@ -173,10 +173,21 @@ function open(id, from) {
   form = '';
   drawDetail();
   follow();
-  if (from === 'list' && matchMedia('(max-width: 860px)').matches) {
+  if (from && matchMedia('(max-width: 860px)').matches) {
     $('detail').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
     $('name').focus({ preventScroll: true });
   }
+}
+
+/** The demo's "check a real website" box: say where the site landed, and go and look at it. */
+function land(id) {
+  const b = all.find(x => x.id === id);
+  if (!b || current !== id) return;
+  say(!scored(b) ? `${b.name} has no score yet. The reason is on its card.` : `${b.name} scores ${b.score} and is number ${shown.indexOf(b) + 1} on your street.`);
+  const street = $('street'), door = $(`shop-${id}`), phone = matchMedia('(max-width: 860px)').matches;
+  if (door) street.scrollTo({ left: door.offsetLeft - (street.clientWidth - door.offsetWidth) / 2, behavior: 'instant' });
+  (phone ? $('detail') : street).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+  $('name').focus({ preventScroll: true });
 }
 
 async function check(ids) {
@@ -222,7 +233,7 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('submit', async e => {
-  if (!['visit-form', 'edit-form', 'one-form', 'list-form'].includes(e.target.id)) return;
+  if (!['visit-form', 'edit-form', 'one-form', 'list-form', 'try-form'].includes(e.target.id)) return;
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
   const button = e.target.querySelector('.solid');
@@ -237,18 +248,24 @@ document.addEventListener('submit', async e => {
   } else {
     const done = await attempt(() => api.add(data));
     if (done) {
-      $('add').close();
+      if ($('add').open) $('add').close();
       e.target.reset();
       await load();
+      if (done.added.length || done.there) for (const i of ['q', 'show', 'order']) $(i).value = { q: '', show: 'all', order: 'rank' }[i];
       if (done.added.length) {
-        for (const i of ['q', 'show', 'order']) $(i).value = { q: '', show: 'all', order: 'rank' }[i];
         current = done.added[0];
         draw();
         open(current);
         const twice = (done.skipped ? ` ${done.skipped} already on your street.` : '')
           + (done.left_out ? ` ${done.left_out} didn’t fit. Add up to 200 at a time, 1,000 in all.` : '');
         say(`Added ${done.added.length}.${twice}`);
-        check(done.added);
+        const checked = check(done.added);
+        if (e.target.id === 'try-form') { await checked; land(done.added[0]); }
+      } else if (e.target.id === 'try-form' && done.there) {
+        current = done.there;
+        draw();
+        open(current);
+        land(done.there);
       } else say(done.left_out ? 'Your street is full at 1,000 businesses. Remove some first.' : 'Already on your street.');
     }
   }
