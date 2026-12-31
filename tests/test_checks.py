@@ -1,8 +1,18 @@
+import time
 from datetime import date
 
 import pytest
 
-from doorway.checks import Page, about_link, check, copyright_year, gone, no_website, unread, years_open
+from doorway.checks import (
+    Page,
+    about_link,
+    check,
+    copyright_year,
+    gone,
+    no_website,
+    unread,
+    years_open,
+)
 
 TODAY = date(2026, 12, 31)
 FILL = "<p>We fix roofs for homes across the county. Call us for a free visit any weekday morning.</p>"
@@ -131,3 +141,14 @@ def test_one_small_clue_does_not_count_alone():
     ('<p>Since 1980</p><a href="/about">About</a>', "")])
 def test_about_link(html, link):
     assert about_link("https://example.com/", f"<body>{html}</body>") == link
+
+
+def test_a_hostile_page_cannot_stall_a_check():
+    started = time.monotonic()
+    check("https://example.com", "<!--" * 250_000)
+    assert time.monotonic() - started < 10
+
+
+def test_comments_are_skipped_but_notes_to_old_browsers_are_not():
+    assert Page("<p>A<!-- jquery-1.4 --><!--[if lt IE 9]>x<![endif]-->B<!-- open").low == (
+        "<p>a<!--[if lt ie 9]>x<![endif]-->b<!-- open")

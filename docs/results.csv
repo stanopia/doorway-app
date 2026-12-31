@@ -1,0 +1,102 @@
+half,looks_dated,version1_points,version2_points,version2_score,ai_score
+kept aside,no,0,0,0,1
+kept aside,no,0,1,1,0
+kept aside,no,1,1.0,1,2
+kept aside,no,1,0,0,0
+kept aside,no,3,4.0,4,2
+kept aside,no,2,1.5,2,1
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,1
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,1
+kept aside,no,2,2.5,3,0
+kept aside,no,1,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,2
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,1
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,0
+kept aside,no,0,0,0,1
+kept aside,no,0,0,0,1
+kept aside,no,0,0,0,2
+kept aside,no,0,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,1,0,0,0
+kept aside,no,0,0,0,2
+kept aside,no,0,1.5,2,0
+kept aside,yes,0,1,1,1
+kept aside,yes,2,3.5,4,4
+kept aside,yes,1,1.0,1,1
+kept aside,yes,2,0,0,3
+kept aside,yes,2,2.0,2,4
+kept aside,yes,4,7.0,5,4
+kept aside,yes,2,2.0,2,0
+kept aside,yes,1,1.5,2,2
+kept aside,yes,1,1.0,1,2
+kept aside,yes,1,1.5,2,0
+kept aside,yes,1,2.5,3,2
+kept aside,yes,1,0,0,
+kept aside,yes,1,3,3,3
+kept aside,yes,0,0,0,2
+kept aside,yes,1,1.0,1,2
+kept aside,yes,1,1.5,2,1
+tuning,no,1,0,0,0
+tuning,no,1,0,0,1
+tuning,no,0,0,0,0
+tuning,no,0,1,1,1
+tuning,no,1,0,0,0
+tuning,no,0,0,0,2
+tuning,no,1,1.5,2,0
+tuning,no,0,0,0,0
+tuning,no,1,1.5,2,1
+tuning,no,1,0,0,0
+tuning,no,0,0,0,0
+tuning,no,1,0,0,0
+tuning,no,1,1.0,1,1
+tuning,no,1,0,0,0
+tuning,no,0,0,0,1
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,1,0,0,1
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,1,0,0,1
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,1,0,0,1
+tuning,no,0,0,0,2
+tuning,no,2,1.0,1,0
+tuning,no,0,0,0,0
+tuning,no,0,0,0,0
+tuning,no,1,0,0,0
+tuning,yes,1,2.0,2,5
+tuning,yes,1,3.5,4,2
+tuning,yes,2,2.0,2,5
+tuning,yes,1,1.0,1,5
+tuning,yes,2,4.0,4,2
+tuning,yes,0,1.5,2,1
+tuning,yes,3,2.0,2,3
+tuning,yes,2,4.0,4,1
+tuning,yes,1,1.0,1,0
+tuning,yes,1,3.5,4,
+tuning,yes,4,8.0,5,5

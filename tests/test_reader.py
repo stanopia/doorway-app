@@ -96,3 +96,24 @@ def test_a_loop_and_a_huge_page_end():
 def test_not_a_web_address(text):
     with pytest.raises(CannotRead):
         clean_url(text)
+
+
+def test_obeys_the_robots_txt_of_the_site_it_is_sent_on_to():
+    http = web({"https://shop.example": (301, {"location": "https://93.184.216.34/"}, ""),
+                "https://93.184.216.34/robots.txt": (200, {}, "User-agent: *\nDisallow: /"),
+                "https://93.184.216.34/": (200, HTML, "hi")})
+    with pytest.raises(CannotRead, match=r"robots\.txt"):
+        read("shop.example", http)
+    assert "https://93.184.216.34/" not in http.asked
+
+
+def test_gives_up_on_a_site_that_drips(monkeypatch):
+    monkeypatch.setattr(reader, "MAX_SECONDS", -1)
+    with pytest.raises(CannotRead, match="too long"):
+        read("shop.example", web({"https://shop.example": (200, HTML, "hi")}))
+
+
+@pytest.mark.parametrize("address,public", [("8.8.8.8", True), ("64:ff9b::808:808", True), ("64:ff9b::a00:1", False),
+                                            ("::ffff:10.0.0.1", False), ("100.64.0.1", False), ("fd00::1", False)])
+def test_what_counts_as_public(address, public):
+    assert reader.is_public_ip(address) is public

@@ -12,13 +12,13 @@ _NAMES = {
     "reviews": ("reviews", "review count", "google reviews"),
     "years": ("years", "years open", "years in business"),
 }
-_ADDRESS = re.compile(r"^(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$", re.I)
+_ADDRESS = re.compile(r"^(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$", re.IGNORECASE)
 
 
 def number(text: str) -> int:
     """"1,204 reviews" becomes 1204."""
     m = re.search(r"\d[\d,]*", str(text or ""))
-    return min(int(m[0].replace(",", "")), 1_000_000) if m else 0
+    return min(int(m[0][:15].replace(",", "")), 1_000_000) if m else 0
 
 
 def parse(text: str) -> list[dict]:
@@ -47,7 +47,7 @@ def _cells(text: str) -> list[list[str]]:
 
 
 def name_from(website: str) -> str:
-    host = re.sub(r"^(?:https?://)?(?:www\.)?", "", website, flags=re.I).split("/")[0].split(":")[0]
+    host = re.sub(r"^(?:https?://)?(?:www\.)?", "", website, flags=re.IGNORECASE).split("/")[0].split(":")[0]
     return host.rsplit(".", 1)[0].replace("-", " ").title()
 
 

@@ -2,8 +2,9 @@
 
 Two scores: how established the business is (1 to 5) and how outdated its
 website is (0 to 5). Established starts at 1 because a missing clue means
-"we don't know", not "this is a bad business". Every point comes with a finding that says what was seen, so a
-person can check it. Pure functions: nothing here touches the network.
+"we don't know", not "this is a bad business". Every point comes with a finding
+that says what was seen, so a person can check it. Pure functions: nothing here
+touches the network.
 """
 
 import json
@@ -96,7 +97,7 @@ def weigh(findings: list[Finding]) -> list[Finding]:
 
 
 _ABOUT = re.compile(r"\b(?:about|our[-_ ]?(?:story|history|company)|who[-_ ]we[-_ ]are|history|nosotros|"
-                    r"qui[eé]nes[-_ ]somos|historia|acerca)", re.I)
+                    r"qui[eé]nes[-_ ]somos|historia|acerca)", re.IGNORECASE)
 
 
 def about_link(url: str, html: str) -> str:
@@ -124,7 +125,7 @@ class Page:
     def __init__(self, html: str):
         self.html = html
         # Commented-out code doesn't run, except the old notes to Internet Explorer.
-        self.low = re.sub(r"<!--(?!\[if).*?-->", "", html, flags=re.S).lower()
+        self.low = _without_comments(html).lower()
         self.tree = HTMLParser(html)
         self.data = _json_ld(self.tree)
         readable = HTMLParser(html)
@@ -143,6 +144,18 @@ class Page:
             if (node.attributes.get("name") or "").lower() == name:
                 return node.attributes.get("content") or ""
         return ""
+
+
+def _without_comments(html: str) -> str:
+    """One pass with no regex, because a page of nothing but "<!--" can stall one for hours."""
+    kept, at = [], 0
+    while (start := html.find("<!--", at)) >= 0:
+        end = html.find("-->", start + 4)
+        if end < 0:
+            break
+        kept.append(html[at:end + 3] if html.startswith("[if", start + 4) else html[at:start])
+        at = end + 3
+    return "".join(kept) + html[at:]
 
 
 def _json_ld(tree) -> list[dict]:
@@ -167,14 +180,14 @@ def _json_ld(tree) -> list[dict]:
 
 _PARKED = re.compile(
     r"domain (?:is|may be|name is) (?:registered|for sale|parked)|buy this domain|"
-    r"this domain is registered|parked (?:free|domain)|website coming soon", re.I)
+    r"this domain is registered|parked (?:free|domain)|website coming soon", re.IGNORECASE)
 _BOT_WALL = re.compile(
     r"checking your browser|verify (?:that )?you are (?:a )?human|just a moment\.\.\.|"
-    r"enable javascript and cookies to continue|attention required", re.I)
+    r"enable javascript and cookies to continue|attention required", re.IGNORECASE)
 
 
 _GAMBLING = re.compile(r"\b(?:slot gacor|situs (?:slot|judi)|judi online|togel|casino online|online casino|"
-                       r"toto slot|bandar (?:slot|bola))\b", re.I)
+                       r"toto slot|bandar (?:slot|bola))\b", re.IGNORECASE)
 
 
 NO_TEXT = "The page has almost no readable text, so look at it yourself."
@@ -196,17 +209,17 @@ def find_problem(page: Page) -> str:
 _YEAR = r"((?:18|19|20)\d\d)"
 _SINCE = re.compile(
     r"\b(?:since|est(?:\.|ablished)?(?: in)?:?|founded(?: in)?|in business since|opened in|"
-    r"serving [\w ,.'-]{2,40} since|desde(?: el)?|fundad[oa] en)\s+" + _YEAR + r"\b", re.I)
+    r"serving [\w ,.'-]{2,40} since|desde(?: el)?|fundad[oa] en)\s+" + _YEAR + r"\b", re.IGNORECASE)
 # "since 2001" in these is about something other than the business.
 _NOT_THE_BUSINESS = re.compile(
-    r"copyscape|dmca|member|accredited|licensed|certified|customer|client|reviewer|homeowner", re.I)
+    r"copyscape|dmca|member|accredited|licensed|certified|customer|client|reviewer|homeowner", re.IGNORECASE)
 _YEARS = re.compile(
     r"\b(\d{1,3})\s*\+?\s*(?:years?|yrs?\.?|años)\s*"
     r"(?:(?:(?:of|de|in)\s+)?(?:(?!combined|old\b)[\w&-]+\s+){0,3}?"
-    r"(experien\w+|business|service|serving|tradition|excellence|trusted|combined|en el negocio))?", re.I)
+    r"(experien\w+|business|service|serving|tradition|excellence|trusted|combined|en el negocio))?", re.IGNORECASE)
 _OVER_YEARS = re.compile(
     r"\b(?:over|more than|for|nearly|almost|past|last|más de|por)\s+(?:the\s+)?(?:past\s+|last\s+)?"
-    r"(\d{1,3})\s*\+?\s*(?:years|años)\b(?!\s+old|\s+(?:limited\s+)?warranty|\s+guarantee)", re.I)
+    r"(\d{1,3})\s*\+?\s*(?:years|años)\b(?!\s+old|\s+(?:limited\s+)?warranty|\s+guarantee)", re.IGNORECASE)
 
 
 def years_open(page: Page, now: int) -> tuple[int, str]:
@@ -236,8 +249,8 @@ def years_open(page: Page, now: int) -> tuple[int, str]:
 
 _REVIEWS = re.compile(
     r"\b(\d{1,3}(?:,\d{3})+|\d{2,5})\s*\+?\s*(?:verified\s+|google\s+|five[- ]star\s+|5[- ]star\s+|"
-    r"customer\s+|happy\s+)*(?:reviews|reseñas|opiniones)\b", re.I)
-_LOCATIONS = re.compile(r"\b(\d{1,2})\s+(?:convenient\s+|south florida\s+)?(?:locations|sucursales)\b", re.I)
+    r"customer\s+|happy\s+)*(?:reviews|reseñas|opiniones)\b", re.IGNORECASE)
+_LOCATIONS = re.compile(r"\b(\d{1,2})\s+(?:convenient\s+|local\s+|area\s+)?(?:locations|sucursales)\b", re.IGNORECASE)
 
 
 def review_count(page: Page) -> int:
@@ -281,7 +294,7 @@ def find_established(page: Page, now: int, reviews: int = 0, years: int = 0) -> 
         add("ads", 1, "Set up to pay for ads", f"{' and '.join(ads)} ad tracking on the page")
 
     m = re.search(r"\b(wholesale|al por mayor|catering(?! to\b)|commercial (?:and|&) residential|"
-                  r"residential (?:and|&) commercial)\b", page.text, re.I)
+                  r"residential (?:and|&) commercial)\b", page.text, re.IGNORECASE)
     if m:
         add("big_jobs", 0.5, "Takes bigger orders or jobs", _quote(page.text, m))
     return found
@@ -291,7 +304,7 @@ def find_established(page: Page, now: int, reviews: int = 0, years: int = 0) -> 
 
 _OLD_TOOLS = ("frontpage", "golive", "iweb", "netscape", "microsoft word", "dreamweaver", "publisher",
               "web page maker", "coffeecup", "homestead", "muse", "yahoo! sitebuilder", "netobjects")
-_COPYRIGHT = re.compile(r"(?:©|\(c\)|\bcopyright\b)[^.|]{0,60}", re.I)
+_COPYRIGHT = re.compile(r"(?:©|\(c\)|\bcopyright\b)[^.|]{0,60}", re.IGNORECASE)
 
 
 _TRACKING = re.compile(
@@ -352,7 +365,7 @@ def find_outdated(url: str, page: Page, now: int, last_modified: int | None = No
         add("google_plus", 0.5, "Links to a dead network", "Links to Google+, which closed in 2019")
 
     m = re.search(r"lorem ipsum|under construction|just another wordpress site|(?:fatal error|warning|notice|deprecated): .{5,200}? on line \d+|"
-                  r"add your (?:text|content) here|this is a paragraph\. click", page.text, re.I)
+                  r"add your (?:text|content) here|this is a paragraph\. click", page.text, re.IGNORECASE)
     if m:
         add("unfinished", 1.5, "Unfinished or broken text on the page", _quote(page.text, m))
 
@@ -367,7 +380,7 @@ def find_outdated(url: str, page: Page, now: int, last_modified: int | None = No
         add("no_tracking", 0.5, "Nobody seems to be measuring visits", "No common visitor counter or ad tag on the page")
 
     contact = page.tree.css_first("form") or any(h.lower().startswith("mailto:") for h in page.links)
-    if not contact and not re.search(r"\b(?:book|order|schedule|contact|quote|appointment)", page.text, re.I):
+    if not contact and not re.search(r"\b(?:book|order|schedule|contact|quote|appointment)", page.text, re.IGNORECASE):
         add("no_contact", 0.5, "No way to write or book online", "No form, email link or booking button found")
     return found
 

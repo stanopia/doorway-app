@@ -7,11 +7,23 @@ import mimetypes
 import secrets
 import sqlite3
 import time
+from contextlib import closing
 from datetime import date
 from functools import wraps
 from pathlib import Path
 
-from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from doorway import ai_look, checks, lists, photo, ranking, reader
@@ -34,7 +46,7 @@ def create_app(database: str | Path | None = None, secret: str | None = None) ->
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=1024 * 1024,
     )
-    with sqlite3.connect(app.config["DATABASE"]) as db:
+    with closing(sqlite3.connect(app.config["DATABASE"])) as db:
         db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
 
     app.teardown_appcontext(_close)
@@ -82,7 +94,7 @@ def _protect():
     if request.path.startswith("/api/"):
         if request.headers.get("X-Doorway") != "1":
             abort(400, "This request didn't come from Doorway.")
-    elif not secrets.compare_digest(request.form.get("token", ""), session.get("token", "-")):
+    elif not secrets.compare_digest(request.form.get("token", "").encode(), session.get("token", "-").encode()):
         abort(400, "This page is out of date. Go back, reload it and try again.")
 
 
@@ -334,6 +346,7 @@ def api_check(business_id: int):
             if shot and result.problem == checks.NO_TEXT:
                 result = score(shot.html)  # its words only appear once its scripts have run
     with db():
+        owned(business_id)  # it may have been removed while its site was being read
         db().execute(
             """UPDATE businesses SET state = ?, problem = ?, established = ?, outdated = ?, sure = ?, checked_on = ?,
                ai_score = ?, ai_reasons = ?, ai_note = ?, photo = ? WHERE id = ?""",

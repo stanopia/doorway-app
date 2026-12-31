@@ -13,7 +13,7 @@ buildings are more established. Worn, faded shops have more outdated websites.
 
 [Set it up](#set-it-up) · [Your first street](#your-first-street) ·
 [How the scoring works](#how-the-scoring-works) · [Make it your own](#make-it-your-own) ·
-[How it's built](#how-its-built)
+[How it's built](#how-its-built) · [If you own a business](#if-you-own-a-business)
 
 ## What it does
 
@@ -208,12 +208,20 @@ kept 55 aside.
 | Good sites it flagged by mistake | 3 | 4 |
 | Chance it ranks a dated site above a good one | 75% | 83% |
 
-It's better, but it still misses 7 of 16, because many tired sites run on clean, modern
-code. The optional AI look helps a little: averaged with the code score, it catches 10
-of the 16, still with 4 mistakes, and the ranking chance rises to 86%. That's why your
-own look beats both. Reading About pages also raised the established score for 14 of the
-131 sites tested. The sample is small and most labels
-were made by an AI looking at screenshots, so treat these as rough numbers.
+The optional AI look helps a little. Averaged with the code score, it catches 10 of the 16,
+still with 4 mistakes, and the last row rises to 86%.
+
+**Don't read too much into this.** 55 sites is a small test. The likely range for that 83% is 71%
+to 94%, and there's about a 1 in 5 chance that luck alone explains version 2 catching more. Most
+labels were made by an AI looking at screenshots. It also misses 7 of 16, because many tired sites
+run on clean, modern code. That's why your own look beats every score.
+
+**What hasn't been tested:** the points for "established" are my best guess at what a solid
+business looks like, and nobody has measured yet whether the doors at the front of the street are
+the ones that buy.
+
+You can check the numbers yourself. The scores for all 101 sites, without their names, are in
+[`docs/results.csv`](docs/results.csv), and `docs/results.py` works out everything above from them.
 
 ## Make it your own
 
@@ -268,6 +276,19 @@ There is no JavaScript framework and no build step.
 | Run the tests | `.venv/bin/python -m pytest` | `.venv\Scripts\python -m pytest` |
 
 The tests never touch the network. GitHub runs them on Windows, Mac and Linux after every change.
+
+## If you own a business
+
+Doorway reads what any visitor to your website can see: the homepage, and sometimes the About page.
+A person has to add your business first, and nothing about you is published or sent to a list. The
+"outdated" score is about the website, not about you or your work, and the code often gets it wrong.
+
+It identifies itself as `DoorwayBot` when it reads a page and follows your site's `robots.txt`. To keep it out, add this:
+
+```text
+User-agent: DoorwayBot
+Disallow: /
+```
 
 ## Good to know
 

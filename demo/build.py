@@ -17,10 +17,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
-from jinja2 import Environment, FileSystemLoader  # noqa: E402
+import sites
+from jinja2 import Environment, FileSystemLoader
 
-import sites  # noqa: E402
-from doorway import checks  # noqa: E402
+from doorway import checks
 
 DIST = HERE / "dist"
 REPO = "https://github.com/stanopia/doorway-app"

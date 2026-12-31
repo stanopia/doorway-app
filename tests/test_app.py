@@ -2,8 +2,8 @@ import re
 
 import pytest
 
-from doorway import app as web
 from doorway import ai_look, photo, reader
+from doorway import app as web
 from doorway.app import create_app
 from doorway.reader import CannotRead, Homepage, SiteGone
 
@@ -200,3 +200,20 @@ def test_scripts_are_served_as_javascript(app):
 
 def test_the_spreadsheet_opens_with_accents_in_excel(me):
     assert me.get("/export.csv").data.startswith(b"\xef\xbb\xbf")
+
+
+def test_odd_input_is_refused_without_a_crash(app, me):
+    assert app.test_client().post("/login", data={"token": "\u00e9"}).status_code == 400
+    assert me.post("/api/businesses", json={"name": "A", "reviews": "9" * 5000}, headers={"X-Doorway": "1"}).status_code == 200
+
+
+def test_removing_a_business_while_its_site_is_being_read(me, monkeypatch):
+    here = {"X-Doorway": "1"}
+    number = me.post("/api/businesses", json={"name": "A", "website": "a.example"}, headers=here).json["added"][0]
+
+    def slow(url):
+        with me.application.app_context(), web.db() as database:
+            database.execute("DELETE FROM businesses")
+        return Homepage(url, OLD, None)
+    monkeypatch.setattr(reader, "read", slow)
+    assert me.post(f"/api/businesses/{number}/check", headers=here).status_code == 404

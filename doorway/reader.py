@@ -19,8 +19,10 @@ import httpx
 AGENT = "DoorwayBot/2.0"
 MAX_BYTES = 3 * 1024 * 1024
 MAX_HOPS = 5
+MAX_SECONDS = 40  # for one page, so a site that drips out bytes can't hold a check open
 WAIT = 1.0
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 _last_request: dict[str, float] = {}
 
 
@@ -74,6 +76,8 @@ def public_address(host: str) -> str:
 def is_public_ip(text: str) -> bool:
     address = ipaddress.ip_address(text.split("%")[0])
     address = getattr(address, "ipv4_mapped", None) or address
+    if address in _NAT64:  # some networks turn these back into IPv4 addresses
+        address = ipaddress.ip_address(int(address) & 0xFFFFFFFF)
     return address.is_global and not address.is_multicast
 
 
@@ -81,14 +85,12 @@ def read(url: str, client: httpx.Client | None = None) -> Homepage:
     url = clean_url(url)
     http = client or _client()
     try:
-        if not _allowed(http, url):
-            raise CannotRead("The site's robots.txt asks tools like this to stay out, so look at it yourself.")
         try:
-            page, where = _get(http, url)
+            page, where = _get(http, url, obey=True)
         except NoAnswer:
             if not url.startswith("https://"):
                 raise
-            page, where = _get(http, "http://" + url[8:])  # some old sites have no https at all
+            page, where = _get(http, "http://" + url[8:], obey=True)  # some old sites have no https at all
         if page.status_code in (401, 403, 429, 503):
             raise CannotRead("The site refused to be read by a tool, so look at it yourself.")
         if page.status_code in (404, 410):
@@ -108,9 +110,7 @@ def read_extra(url: str, client: httpx.Client | None = None) -> str:
     """One more page of a site, or "" if anything is in the way."""
     http = client or _client()
     try:
-        if not _allowed(http, url):
-            return ""
-        page, _ = _get(http, url)
+        page, _ = _get(http, url, obey=True)
         return page.text if page.status_code == 200 and "html" in page.headers.get("content-type", "") else ""
     except CannotRead:
         return ""
@@ -124,13 +124,17 @@ def _client() -> httpx.Client:
                         headers={"User-Agent": AGENT, "Accept-Language": "en,es;q=0.8"})
 
 
-def _get(http: httpx.Client, url: str) -> tuple[httpx.Response, str]:
-    """Follow redirects by hand, checking each stop before going there."""
+def _get(http: httpx.Client, url: str, obey: bool = False) -> tuple[httpx.Response, str]:
+    """Follow redirects by hand, checking each stop before going there. `obey` also
+    reads each stop's robots.txt."""
+    end = time.monotonic() + MAX_SECONDS
     for _ in range(MAX_HOPS):
         parts = urlsplit(url)
         address = public_address(parts.hostname) if parts.scheme in ("http", "https") and parts.hostname else ""
         if not address:
             raise CannotRead("That address isn't on the public internet.")
+        if obey and not _allowed(http, url):
+            raise CannotRead("The site's robots.txt asks tools like this to stay out, so look at it yourself.")
         pause = WAIT - (time.monotonic() - _last_request.get(parts.hostname, -WAIT))
         if pause > 0:
             time.sleep(pause)
@@ -147,6 +151,8 @@ def _get(http: httpx.Client, url: str) -> tuple[httpx.Response, str]:
                         body += chunk
                         if len(body) > MAX_BYTES:
                             break
+                        if time.monotonic() > end:
+                            raise CannotRead("The site took too long to answer.")
                 headers = {k: v for k, v in answer.headers.items()
                            if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")}
                 page = httpx.Response(answer.status_code, headers=headers, content=bytes(body[:MAX_BYTES]))
