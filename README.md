@@ -282,6 +282,7 @@ The tests never touch the network. GitHub runs them on Windows, Mac and Linux af
 Doorway reads what any visitor to your website can see: the homepage, and sometimes the About page.
 A person has to add your business first, and nothing about you is published or sent to a list. The
 "outdated" score is about the website, not about you or your work, and the code often gets it wrong.
+If that person turned on the optional AI look, a picture of your homepage also goes to Google.
 
 It identifies itself as `DoorwayBot` when it reads a page and follows your site's `robots.txt`. To keep it out, add this:
 
