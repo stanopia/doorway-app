@@ -54,7 +54,7 @@ p .textual, li .textual { min-height: 0; padding: 0; }
 header, .bar, .demo { padding-inline: var(--side); }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding-block: 14px; }
 .brand { display: flex; align-items: center; gap: 9px; font-size: 25px; }
-.demo { max-width: 560px; padding-bottom: 6px; font-size: 15px; } /* narrow enough to stay clear of the moon */
+.demo { max-width: calc(520px + 2 * var(--side)); padding-bottom: 6px; font-size: 15px; } /* narrow enough to stay clear of the moon */
 .bar { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; padding-top: 14px; }
 .lead { margin-top: 10px; max-width: 46ch; font-size: 18px; text-wrap: balance; }
 .try { margin-top: 18px; max-width: 460px; }
