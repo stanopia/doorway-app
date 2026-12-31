@@ -57,6 +57,7 @@ def create_app(database: str | Path | None = None, secret: str | None = None) ->
     app.register_error_handler(400, _json_error)
     app.register_error_handler(404, _json_error)
     app.register_error_handler(413, _json_error)
+    app.register_error_handler(OverflowError, _too_big)
     return app
 
 
@@ -112,6 +113,10 @@ def _json_error(error):
     return error.description, error.code
 
 
+def _too_big(_error):
+    return jsonify(error="That business isn't on your street."), 404  # no real id is that long
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -161,7 +166,8 @@ def body() -> dict:
 
 
 def text(data: dict, key: str, limit: int = 200) -> str:
-    return str(data.get(key) or "").strip()[:limit]
+    # Half of an emoji is legal in JSON but can't be stored.
+    return str(data.get(key) or "").encode("utf-8", "ignore").decode().strip()[:limit]
 
 
 # -- accounts ----------------------------------------------------------------
@@ -293,12 +299,16 @@ def api_add():
         rows[0]["name"] = rows[0]["name"] or lists.name_from(rows[0]["website"])
     have = {(r["name"].lower(), _site(r["website"])) for r in db().execute(
         "SELECT name, website FROM businesses WHERE user_id = ?", (session["user_id"],))}
+    left_out = max(0, len(rows) - lists.MAX_ROWS)
     added, skipped = [], 0
     with db():
-        for row in rows:
+        for row in rows[:lists.MAX_ROWS]:
             key = (row["name"].lower(), _site(row["website"]))
-            if key in have or len(have) >= MAX_BUSINESSES:
+            if key in have:
                 skipped += 1
+                continue
+            if len(have) >= MAX_BUSINESSES:
+                left_out += 1
                 continue
             have.add(key)
             if row["website"]:
@@ -307,12 +317,12 @@ def api_add():
                 except reader.CannotRead as why:
                     if len(rows) == 1:
                         abort(400, str(why))
-                    row["website"] = ""
+                    # Kept as typed, so the check says it isn't an address instead of "no website".
             new = db().execute(
                 "INSERT INTO businesses (user_id, name, website, trade, reviews, years) VALUES (?, ?, ?, ?, ?, ?)",
                 (session["user_id"], row["name"], row["website"], row["trade"], row["reviews"], row["years"]))
             added.append(new.lastrowid)
-    return jsonify(added=added, skipped=skipped)
+    return jsonify(added=added, skipped=skipped, left_out=left_out)
 
 
 def _site(website: str) -> str:

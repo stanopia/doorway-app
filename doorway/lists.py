@@ -12,6 +12,7 @@ _NAMES = {
     "reviews": ("reviews", "review count", "google reviews"),
     "years": ("years", "years open", "years in business"),
 }
+_NO_SITE = re.compile(r"^(?:none|no|n/?a|no website|-+)$", re.IGNORECASE)
 _ADDRESS = re.compile(r"^(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$", re.IGNORECASE)
 
 
@@ -38,7 +39,7 @@ def parse(text: str) -> list[dict]:
             item["name"] = name_from(item["website"])
         if item["name"]:
             found.append(item)
-    return found[:MAX_ROWS]
+    return found
 
 
 def _cells(text: str) -> list[list[str]]:
@@ -69,6 +70,8 @@ def _by_header(row: list[str], header: dict[int, str]) -> dict:
     for i, field in header.items():
         if i < len(row):
             item[field] = number(row[i]) if field in ("reviews", "years") else row[i][:200]
+    if _NO_SITE.match(item["website"]):
+        item["website"] = ""
     return item
 
 

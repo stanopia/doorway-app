@@ -18,4 +18,4 @@ def test_a_spreadsheet_with_column_names():
 
 
 def test_nothing_and_too_much():
-    assert parse("  \n ") == [] and len(parse("shop\n" * 500)) == 200
+    assert parse("  \n ") == [] and len(parse("shop\n" * 500)) == 500  # the app says what it leaves out

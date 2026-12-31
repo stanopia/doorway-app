@@ -189,8 +189,9 @@ improve its products.
 | Pays for ads | 1 | Table layouts, `<font>` tags, Flash | 0.5 to 2 |
 | Wholesale, catering, commercial | 0.5 | Copyright 2 or 5 years old | 1 or 2 |
 | | | Unfinished or broken text | 1.5 |
-| | | No https, old scripts, a very small site | up to 1 each |
-| | | No tap-to-call link, no visitor counter | 0.5 each |
+| | | Page file unchanged for 5 years | 1.5 |
+| | | No https, old scripts, a visitor counter that was shut off, a very small site | up to 1 each |
+| | | No tap-to-call link, no visitor counter, no way to write or book, a Google+ link | 0.5 each |
 
 Established starts at 1 because a missing clue means "not known", not "bad". A site
 that can't be read shows a question mark instead of a zero. One small clue doesn't
@@ -216,8 +217,9 @@ The optional AI look helps a little. Averaged with the code score, it catches 10
 still with 4 mistakes, and the last row rises to 86%.
 
 **Don't read too much into this.** 55 sites is a small test. The likely range for that 83% is 71%
-to 94%, and there's about a 1 in 5 chance that luck alone explains version 2 catching more. Most
-labels were made by an AI looking at screenshots. It also misses 7 of 16, because many tired sites
+to 94%, and there's about a 1 in 5 chance that luck alone explains version 2 catching more. The
+sites were picked by hand in one metro area, most labels were made by an AI looking at screenshots, and
+the 55 were scored more than once while version 2 was being built, which may flatter it a little. It also misses 7 of 16, because many tired sites
 run on clean, modern code. That's why your own look beats every score.
 
 **What hasn't been tested:** the points for "established" are my best guess at what a solid
@@ -284,7 +286,8 @@ The tests never touch the network. GitHub runs them on Windows, Mac and Linux af
 ## If you own a business
 
 Doorway reads what any visitor to your website can see: the homepage, and sometimes the About page.
-A person has to add your business first, and nothing about you is published or sent to a list. The
+A person has to add your business first, and nothing about you is published or sent to a list. That
+person can keep notes about their visits, which stay on their own computer. The
 "outdated" score is about the website, not about you or your work, and the code often gets it wrong.
 If that person turned on the optional AI look, a picture of your homepage also goes to Google.
 

@@ -217,3 +217,24 @@ def test_removing_a_business_while_its_site_is_being_read(me, monkeypatch):
         return Homepage(url, OLD, None)
     monkeypatch.setattr(reader, "read", slow)
     assert me.post(f"/api/businesses/{number}/check", headers=here).status_code == 404
+
+
+def test_a_list_says_what_it_left_out(me):
+    here = {"X-Doorway": "1"}
+    answer = me.post("/api/businesses", json={"list": "\n".join(f"Shop {n}" for n in range(203))}, headers=here).json
+    assert (len(answer["added"]), answer["left_out"]) == (200, 3)
+
+
+def test_a_mistyped_address_is_not_called_no_website(me):
+    here = {"X-Doorway": "1"}
+    rows = "name,website\nTypo Co,www.typo co.com\nNone Co,n/a"
+    typo, none = (me.post(f"/api/businesses/{n}/check", headers=here).json
+                  for n in me.post("/api/businesses", json={"list": rows}, headers=here).json["added"])
+    assert (typo["state"], typo["outdated"]) == ("failed", 0)
+    assert (none["state"], none["outdated"]) == ("checked", 5)
+
+
+def test_impossible_ids_and_broken_letters(me):
+    here = {"X-Doorway": "1"}
+    assert me.post(f"/api/businesses/{10 ** 30}/check", headers=here).status_code == 404
+    assert me.post("/api/businesses", data=b'{"name":"A\\ud800"}', content_type="application/json", headers=here).status_code == 200

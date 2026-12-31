@@ -245,10 +245,11 @@ document.addEventListener('submit', async e => {
         current = done.added[0];
         draw();
         open(current);
-        const twice = done.skipped ? ` ${done.skipped} already on your street.` : '';
+        const twice = (done.skipped ? ` ${done.skipped} already on your street.` : '')
+          + (done.left_out ? ` ${done.left_out} didn’t fit. Add up to 200 at a time, 1,000 in all.` : '');
         say(`Added ${done.added.length}.${twice}`);
         check(done.added);
-      } else say('Already on your street.');
+      } else say(done.left_out ? 'Your street is full at 1,000 businesses. Remove some first.' : 'Already on your street.');
     }
   }
   button.disabled = false;

@@ -4,3 +4,4 @@ __pycache__/
 demo/dist/
 *.egg-info/
 build/
+.coverage
