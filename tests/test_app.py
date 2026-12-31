@@ -191,3 +191,12 @@ def test_wrong_passwords_run_out(app, me, monkeypatch):
     assert "Too many" in enter("longenough").text
     monkeypatch.setattr(web, "WRONG_WAIT", 0)
     assert enter("longenough").status_code == 302
+
+
+def test_scripts_are_served_as_javascript(app):
+    """Browsers refuse to run a module that a Windows computer calls plain text."""
+    assert app.test_client().get("/static/app.js").mimetype == "text/javascript"
+
+
+def test_the_spreadsheet_opens_with_accents_in_excel(me):
+    assert me.get("/export.csv").data.startswith(b"\xef\xbb\xbf")

@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import mimetypes
 import secrets
 import sqlite3
 import time
@@ -17,6 +18,8 @@ from doorway import ai_look, checks, lists, photo, ranking, reader
 
 HOME = Path.home() / ".doorway"
 MAX_BUSINESSES = 1000
+# Some Windows computers call .js files plain text, and then browsers refuse to run them.
+mimetypes.add_type("text/javascript", ".js")
 
 
 def create_app(database: str | Path | None = None, secret: str | None = None) -> Flask:
@@ -32,7 +35,7 @@ def create_app(database: str | Path | None = None, secret: str | None = None) ->
         MAX_CONTENT_LENGTH=1024 * 1024,
     )
     with sqlite3.connect(app.config["DATABASE"]) as db:
-        db.executescript(Path(__file__).with_name("schema.sql").read_text())
+        db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
 
     app.teardown_appcontext(_close)
     app.before_request(_protect)
@@ -245,7 +248,8 @@ def export():
         sheet.writerow([_cell(v) for v in (
             place, b["name"], b["website"], b["trade"], b["score"], b["established"], b["outdated"], b["verdict"],
             last.get("day", ""), ranking.VISITED_OUTCOMES.get(last.get("outcome"), ""), last.get("notes", ""))])
-    return Response(out.getvalue(), mimetype="text/csv",
+    # Excel on Windows needs the mark at the start to read accents correctly.
+    return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=doorway.csv"})
 
 
