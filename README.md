@@ -305,9 +305,13 @@ Disallow: /
 
 ## Where it came from
 
-Version 1 was my final project for [CS50x](https://cs50.harvard.edu/x/) 2026.
-Version 2 is a rewrite with new checks and a new interface. I directed it, and Claude Code
-wrote most of the code.
+Doorway was my idea for my final project in [CS50x](https://cs50.harvard.edu/x/) 2026. I wrote
+the first version myself in Python, Flask and SQLite: accounts, ten checks, two scores multiplied
+together and a visit log.
+
+It worked, but it missed too much and it wasn't much to look at. So I kept going, with Claude
+Code as my tool for rebuilding and expanding it. Version 2 keeps the same idea and adds better
+checks, proof beside every point, the street, and a way to overrule the score.
 
 The MIT license lets you copy, change and sell your own version, as long as you keep the license
 notice. The fonts, Gabarito and Instrument Sans, use the SIL Open Font License.
