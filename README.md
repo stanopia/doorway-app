@@ -4,6 +4,10 @@
 
 **Which door do you knock on first?**
 
+### [Try the live demo](https://doorway-demo.pages.dev)
+
+There's nothing to install, and every business in it is invented.
+
 If you sell websites to local businesses in person, the best visit is a solid
 business with a tired website. Doorway takes a list of businesses, reads each
 homepage, and lines them up on a street in the order worth visiting. Taller
@@ -131,7 +135,7 @@ Follow the Mac steps. On Debian or Ubuntu, run `sudo apt install python3-venv gi
 Type in the Google review count when you know it. Homepages rarely show it, and it makes the
 established score much better.
 
-**Just want to look around?** Build the demo, a full street of invented shops:
+**Just want to look around?** Open the [live demo](https://doorway-demo.pages.dev), or build your own copy of it:
 
 | Mac and Linux | Windows |
 | --- | --- |
