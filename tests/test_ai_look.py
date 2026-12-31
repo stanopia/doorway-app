@@ -70,7 +70,7 @@ def test_no_connection(key):
 
 def test_key_can_come_from_either_file():
     local, home = settings.ENV_FILES
-    home.write_text(f"# note\nGEMINI_API_KEY = \u201c{KEY}\u201d\n")
+    home.write_text(f"# note\nGEMINI_API_KEY = \u201c{KEY}\u201d\n", encoding="utf-8")
     local.write_text("GEMINI_API_KEY=\n")  # blank here must not hide the other file
     assert settings.get("GEMINI_API_KEY") == KEY
     home.write_text("GEMINI_API_KEY=\n")
@@ -95,3 +95,12 @@ def test_a_chosen_model_is_the_only_one_tried(key, monkeypatch):
     with pytest.raises(ai_look.LookUnavailable):
         ai_look.look(b"img", client=reply("", 503, seen))
     assert len(seen) == 1
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "utf-16", "cp1252"])
+def test_key_survives_how_windows_saves_text(tmp_path, monkeypatch, encoding):
+    file = tmp_path / ".env"
+    file.write_text(f"GEMINI_API_KEY=\u201c{KEY}\u201d\n", encoding=encoding)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(settings, "ENV_FILES", [file])
+    assert settings.get("GEMINI_API_KEY") == KEY

@@ -15,13 +15,15 @@ def get(name: str, default: str = "") -> str:
         return os.environ[name].strip()
     for path in ENV_FILES:
         try:
-            lines = path.read_text(encoding="utf-8-sig").splitlines()
-        except (OSError, UnicodeDecodeError):
+            raw = path.read_bytes()
+        except OSError:
             continue
-        for line in lines:
+        # Older Windows tools save text as UTF-16 or in a local alphabet.
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
+        for line in text.splitlines():
             key, sep, value = line.partition("=")
             # TextEdit can turn typed quotes curly, so strip those as well.
-            value = value.strip().strip("'\"\u2018\u2019\u201c\u201d").strip()
+            value = value.strip().strip("'\"\u2018\u2019\u201c\u201d\ufffd").strip()
             if sep and key.strip() == name and value:
                 return value
     return default

@@ -1,13 +1,19 @@
 # Doorway
 
-Which door do you knock on first?
+[![Tests](https://github.com/stanopia/doorway-app/actions/workflows/tests.yml/badge.svg)](https://github.com/stanopia/doorway-app/actions/workflows/tests.yml)
+
+**Which door do you knock on first?**
 
 If you sell websites to local businesses in person, the best visit is a solid
 business with a tired website. Doorway takes a list of businesses, reads each
 homepage, and lines them up on a street in the order worth visiting. Taller
 buildings are more established. Worn, faded shops have more outdated websites.
 
-![A street of illustrated shops above a ranked list](docs/street.png)
+![Clicking through a street of illustrated shops, reading why each one scored what it did, overruling a score, and switching to night](docs/tour.gif)
+
+[Set it up](#set-it-up) · [Your first street](#your-first-street) ·
+[How the scoring works](#how-the-scoring-works) · [Make it your own](#make-it-your-own) ·
+[How it's built](#how-its-built)
 
 ## What it does
 
@@ -15,39 +21,159 @@ buildings are more established. Worn, faded shops have more outdated websites.
   outdated its website is (0 to 5), and multiplies the two.
 - **Shows its evidence.** Every point comes with what was seen on the page, such
   as "Since 1985" or "The page still says 2011".
-- **Lets you overrule it.** Code can't tell whether a site looks tired, so you
+- **Lets you overrule it.** Code can't always tell that a site looks tired, so you can
   answer "dated" or "fine" yourself, and your answer beats the score.
 - **Keeps a visit log** of who you spoke to and how it went.
-- **Takes one business or a whole list**, pasted or from a spreadsheet.
+- **Takes one business or a whole list**, pasted or from a spreadsheet, and gives
+  the ranked list back as one.
 - **Can ask an AI to look too**, if you add your own free Gemini key. Everything
   else works without one.
 
-## Run it
+| Every point shows its evidence | It works on a phone screen, and at night |
+| --- | --- |
+| <img src="docs/evidence.png" width="520" alt="Ortega Roofing scores 25. Next to each point is what was seen, such as: the page still says 2015"> | <img src="docs/phone.png" width="230" alt="The street at night on a phone, with lit windows"> |
 
-You need Python 3.11 or newer.
+Every business in these pictures is invented.
 
-```bash
-git clone https://github.com/stanopia/doorway-app.git
-cd doorway-app
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e .
-doorway
-```
+## Set it up
 
-Open http://127.0.0.1:5050 and make an account. Your data stays on your computer,
-in `~/.doorway`.
+Doorway runs on **[Mac](#mac)**, **[Windows](#windows)** and **[Linux](#linux)**. You need
+Python 3.11 or newer. It takes a few minutes. Your list, scores and notes stay on your
+computer. If you turn on the AI look, photos of the homepages go to Google.
+
+### Mac
+
+1. Open **Terminal** (press Command-Space, type Terminal, press Return) and see what you have:
+
+   ```bash
+   python3 --version
+   git --version
+   ```
+
+   If Python is missing or older than 3.11, install it from
+   [python.org](https://www.python.org/downloads/) and open a new Terminal window. If Git is
+   missing, your Mac offers to install it. Say yes.
+
+2. Download Doorway and install it in its own folder:
+
+   ```bash
+   git clone https://github.com/stanopia/doorway-app.git
+   cd doorway-app
+   python3 -m venv .venv
+   .venv/bin/python -m pip install -e .
+   ```
+
+3. Start it, then open http://127.0.0.1:5050 in your browser:
+
+   ```bash
+   .venv/bin/doorway
+   ```
+
+### Windows
+
+1. Open **PowerShell** (press the Windows key, type PowerShell, press Enter) and see what you have:
+
+   ```powershell
+   py --version
+   git --version
+   ```
+
+   If Python is missing or older than 3.11, install it from
+   [python.org](https://www.python.org/downloads/). If Git is missing, install
+   [Git for Windows](https://git-scm.com/downloads/win). Then open a new PowerShell window.
+
+2. Download Doorway and install it in its own folder:
+
+   ```powershell
+   git clone https://github.com/stanopia/doorway-app.git
+   cd doorway-app
+   py -m venv .venv
+   .venv\Scripts\python -m pip install -e .
+   ```
+
+3. Start it, then open http://127.0.0.1:5050 in your browser:
+
+   ```powershell
+   .venv\Scripts\doorway
+   ```
+
+These steps leave out the usual "activate" command on purpose, because PowerShell often blocks it.
+
+### Linux
+
+Follow the Mac steps. On Debian or Ubuntu, run `sudo apt install python3-venv git` first.
+
+### Day to day
+
+| To | Do this |
+| --- | --- |
+| Stop it | Press Control-C in the window where it's running |
+| Start it again | Go back to the `doorway-app` folder and repeat step 3 |
+| Update it | Run `git pull` in that folder, then repeat the `pip install` line |
+| Back up your data | Copy the `.doorway` folder in your home folder (`~/.doorway`, or `%USERPROFILE%\.doorway` on Windows) |
+
+### Your first street
+
+1. Make an account. It exists only on your computer.
+2. Press **Add businesses**. Add one, or paste a whole list with one business per line:
+
+   ```text
+   Calloway Bakery, callowaybakery.example, Bakery
+   Grand Hardware, grandhardware.example, Hardware
+   ```
+
+   A spreadsheet saved as CSV works too, with columns called `name`, `website`, `trade`,
+   `reviews` and `years`. Leave the website blank if they don't have one.
+3. Doorway reads each homepage and lines up the shops. Open one to see why it got its score.
+4. Look at the site yourself, then press **It looks dated** or **It looks fine**.
+5. After a visit, press **Log a visit**. Finished doors move to the back of the street.
+
+Type in the Google review count when you know it. Homepages rarely show it, and it makes the
+established score much better.
+
+**Just want to look around?** Build the demo, a full street of invented shops:
+
+| Mac and Linux | Windows |
+| --- | --- |
+| `.venv/bin/python demo/build.py` | `.venv\Scripts\python demo\build.py` |
+| `.venv/bin/python -m http.server 8000 -d demo/dist` | `.venv\Scripts\python -m http.server 8000 -d demo\dist` |
+
+Then open http://localhost:8000.
 
 ### Turn on photos and the AI look (optional)
 
-```bash
-pip install -e ".[photos]"
-playwright install chromium
-```
+With photos on, each check also takes a picture of the homepage.
 
-Now each check also takes a photo of the homepage. For the AI look, make a free
-key at [Google AI Studio](https://aistudio.google.com/apikey), copy `.env.example`
-to `.env`, and paste the key after `GEMINI_API_KEY=`. Git ignores `.env`. On the
-free tier, Google may use the photos to improve its products.
+| | Mac and Linux | Windows |
+| --- | --- | --- |
+| Install photos | `.venv/bin/python -m pip install -e ".[photos]"` | `.venv\Scripts\python -m pip install -e ".[photos]"` |
+| Get the browser | `.venv/bin/playwright install chromium` | `.venv\Scripts\playwright install chromium` |
+
+On Linux, add `--with-deps` to the second command.
+
+The AI look needs photos on, plus your own free key from
+[Google AI Studio](https://aistudio.google.com/apikey). Make a settings file and open it:
+
+| Mac | Windows |
+| --- | --- |
+| `cp .env.example .env` | `copy .env.example .env` |
+| `open -e .env` | `notepad .env` |
+
+Paste the key after `GEMINI_API_KEY=`, save the file, and check a business again. Git ignores
+`.env`, so the key won't end up in your code. On the free tier, Google may use the photos to
+improve its products.
+
+### If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| `py` or `python3` isn't found | Install Python from python.org, then open a new window |
+| `requires a different Python` | Your Python is older than 3.11. Install a newer one, delete the `.venv` folder and repeat step 2 |
+| `Address already in use`, or a message about sockets | Doorway may already be running in another window. Use that one, or stop it first |
+| "Photos need one more install" or "Couldn't take a photo" | Run both photo commands above. If it's only one site, the site is the problem |
+| "Gemini's free limit is used up" or "had a problem (503)" | You hit the free limit, or Google is busy. The other scores still work, so try again later |
+| A question mark instead of a score | The site blocked the check or has almost no text. Look at it and answer dated or fine |
+| You forgot your password | There's no reset. You can make a new account, but it starts with an empty street |
 
 ## How the scoring works
 
@@ -89,7 +215,39 @@ own look beats both. Reading About pages also raised the established score for 1
 131 sites tested. The sample is small and most labels
 were made by an AI looking at screenshots, so treat these as rough numbers.
 
+## Make it your own
+
+You don't have to sell websites to use this. Underneath, Doorway is one small idea:
+
+> **How good a customer would they be?** × **How much do they need what I sell?**
+
+Here the first number is "established" and the second is "outdated website". They're multiplied,
+so a business needs both to reach the front of the street. Swap the clues and the same app can
+rank something else:
+
+| If you sell | Clues that they need it |
+| --- | --- |
+| Online booking or ordering | "Call to book", a menu that's a PDF, no booking link |
+| Translation | A site in one language in a neighborhood that speaks two |
+| Accessibility fixes | Pictures with no descriptions, form boxes with no labels |
+| Photography | Few pictures on the page, or very small ones |
+
+Whatever you build, three rules are worth keeping. Every point shows its evidence, a person can
+always overrule the score, and "I couldn't tell" never looks like a zero.
+
+**[The guide to building on Doorway](docs/make-it-your-own.md)** has worked examples you can
+paste in: add your own clue, use the scoring in a script without the app, turn the whole thing
+into a tool for translators, change the order of the street, and plug in a different AI.
+
 ## How it's built
+
+```mermaid
+flowchart LR
+  list[Your list] --> reader[Read the homepage] --> checks[Score it and keep the evidence]
+  reader -.-> photo[Photo and AI look, optional] -.-> ranking
+  checks --> ranking[Put the doors in order] --> street[Draw the street]
+  you[Your own look] --> ranking
+```
 
 | File | Job |
 | --- | --- |
@@ -104,11 +262,12 @@ were made by an AI looking at screenshots, so treat these as rough numbers.
 
 There is no JavaScript framework and no build step.
 
-```bash
-pip install -e ".[dev]"
-pytest                # the tests never touch the network
-python demo/build.py  # the live demo, in demo/dist
-```
+| | Mac and Linux | Windows |
+| --- | --- | --- |
+| Install the test tools | `.venv/bin/python -m pip install -e ".[dev]"` | `.venv\Scripts\python -m pip install -e ".[dev]"` |
+| Run the tests | `.venv/bin/python -m pytest` | `.venv\Scripts\python -m pytest` |
+
+The tests never touch the network. GitHub runs them on Windows, Mac and Linux after every change.
 
 ## Good to know
 
@@ -124,4 +283,5 @@ Version 1 was my final project for [CS50x](https://cs50.harvard.edu/x/) 2026.
 Version 2 is a rewrite with new checks and a new interface. I built it with help from
 Claude Code.
 
-MIT license. The fonts, Gabarito and Instrument Sans, use the SIL Open Font License.
+The MIT license lets you copy, change and sell your own version, as long as you keep the license
+notice. The fonts, Gabarito and Instrument Sans, use the SIL Open Font License.
