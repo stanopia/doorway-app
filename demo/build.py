@@ -2,6 +2,7 @@
 
     python demo/build.py            # use the photos already in demo/photos
     python demo/build.py --photos   # take them again (needs the "photos" extra)
+    python demo/build.py --address=https://example.com/   # where it will live, for link previews
 """
 
 import hashlib
@@ -33,7 +34,7 @@ BANNER = ('<div style="position:sticky;top:0;z-index:9;padding:10px 16px;backgro
           'An invented homepage for the Doorway demo. <a style="color:#ffd66b" href="../index.html">Back to the street</a></div>')
 
 
-def build(photos: bool = False) -> None:
+def build(photos: bool = False, live_at: str = "") -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     (DIST / "sites").mkdir(parents=True)
     shutil.copytree(ROOT / "doorway" / "static", DIST / "static", ignore=shutil.ignore_patterns("account.js"))
@@ -73,7 +74,14 @@ def build(photos: bool = False) -> None:
     shutil.copy(HERE / "api.js", DIST / "static" / "api.js")
     env = Environment(loader=FileSystemLoader(ROOT / "doorway" / "templates"), autoescape=True)
     sample = "\n".join(f"{b['name']}, {b['website'].split('://')[1]}" for b in groups[1])
-    (DIST / "index.html").write_text(env.get_template("index.html").render(demo=True, repo=REPO, sample_list=sample), encoding="utf-8")
+    (DIST / "index.html").write_text(env.get_template("index.html").render(
+        demo=True, repo=REPO, sample_list=sample, address=live_at), encoding="utf-8")
+
+
+def make_ready_for_the_web() -> None:
+    shutil.copy(ROOT / "docs" / "share.png", DIST / "static" / "share.png")
+    # Cloudflare reads this file. The invented shops shouldn't turn up in searches.
+    (DIST / "_headers").write_text("/sites/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
 
 
 def take_photos(pages: dict[str, str]) -> None:
@@ -89,4 +97,7 @@ def take_photos(pages: dict[str, str]) -> None:
 
 
 if __name__ == "__main__":
-    build("--photos" in sys.argv)
+    live_at = next((a.split("=", 1)[1].rstrip("/") + "/" for a in sys.argv if a.startswith("--address=")), "")
+    build("--photos" in sys.argv, live_at)
+    if live_at:
+        make_ready_for_the_web()

@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doorway{% if demo %}: which door do you knock on first?{% endif %}</title>
 <meta name="description" content="Doorway ranks local businesses by how established they are and how outdated their website is, so you know which door to knock on first.">
-<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+{% if address %}<link rel="canonical" href="{{ address }}">
+<meta property="og:url" content="{{ address }}">
+<meta property="og:title" content="Which door do you knock on first?">
+<meta property="og:description" content="Doorway lines local businesses up on a street, ranked by how established they are and how outdated their website is.">
+<meta property="og:image" content="{{ address }}static/share.png">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}<link rel="icon" href="static/icon.svg" type="image/svg+xml">
 <link rel="preload" href="static/fonts/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="static/app.css">
 <script type="module" src="static/app.js"></script>
