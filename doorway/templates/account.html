@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ "Make an account" if mode == "register" else "Log in" }} | Doorway</title>
+<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/account.js"></script>
+</head>
+<body class="account">
+<div class="scene">
+  <header><span class="brand">{% include "logo.svg" %}Doorway</span></header>
+  <form method="post" class="card">
+    <h1>{{ "Make an account" if mode == "register" else "Welcome back" }}</h1>
+    {% if mode == "register" %}<p class="small">It’s stored only on the computer running Doorway.</p>{% endif %}
+    {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% endif %}
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Username<input name="username" value="{{ username }}" maxlength="40" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == "register" %}minlength="8"{% endif %} required></label>
+    {% if mode == "register" %}<p class="small">At least 8 characters.</p>{% endif %}
+    <button class="button solid">{{ "Make my account" if mode == "register" else "Log in" }}</button>
+    <p class="small">{% if mode == "register" %}Have one already? <a href="login">Log in</a>{% else %}New here? <a href="register">Make an account</a>{% endif %}</p>
+  </form>
+  <div id="street" aria-hidden="true"></div>
+</div>
+</body>
+</html>

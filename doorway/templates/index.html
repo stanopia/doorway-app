@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doorway{% if demo %}: which door do you knock on first?{% endif %}</title>
+<meta name="description" content="Doorway ranks local businesses by how established they are and how outdated their website is, so you know which door to knock on first.">
+<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="static/fonts/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body>
+<div class="scene">
+  <header>
+    <span class="brand">{% include "logo.svg" %}Doorway</span>
+    <div class="row">
+      <button type="button" class="icon" id="night" aria-label="Night" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
+      {% if demo %}<a class="button" href="{{ repo }}" aria-label="Code on GitHub">Code<span class="wide-only">&nbsp;on GitHub</span></a>
+      {% else %}<form action="logout" method="post"><input type="hidden" name="token" value="{{ token }}"><button class="textual">Log out<span class="wide-only"> {{ username }}</span></button></form>{% endif %}
+      <button type="button" class="button solid" data-add aria-label="Add businesses">Add<span class="wide-only">&nbsp;businesses</span></button>
+    </div>
+  </header>
+  {% if demo %}<p class="demo">This is a live demo. Every business and website in it is invented, and your changes stay in your browser.</p>{% endif %}
+  <div class="bar">
+    <h1>Which door do you knock on first?</h1>
+    <div class="tools" id="tools" hidden>
+      <input type="search" id="q" placeholder="Find a name or trade" aria-label="Find a name or trade">
+      <select id="show" aria-label="Show"><option value="all">All doors</option><option value="todo">Not visited</option><option value="visited">Visited</option><option value="look">Needs your look</option></select>
+      <select id="order" aria-label="Order"><option value="rank">Best to visit first</option><option value="established">Most established</option><option value="outdated">Most outdated site</option><option value="name">Name</option></select>
+    </div>
+  </div>
+  <div id="street" role="group" aria-label="Your street, in visiting order"></div>
+</div>
+<p class="key">Taller buildings are more established. Worn, faded shops have more outdated websites.</p>
+<main>
+  <section id="welcome" class="welcome" hidden>
+    <h2>Your street is empty</h2>
+    <p>Add a few local businesses and their websites. Doorway reads each homepage, scores it, and lines the shops up with the best visit first.</p>
+    <button type="button" class="button solid" data-add>Add businesses</button>
+  </section>
+  <div id="board" hidden>
+    <section class="ranked"><div class="title"><h2>Your doors, ranked</h2>{% if not demo %}<a class="textual" href="export.csv" download>Save as a spreadsheet</a>{% endif %}</div>
+      <p class="sub"><span id="count"></span>. Score is established times outdated, out of 25.</p><ol id="list"></ol></section>
+    <section id="detail" aria-label="The open door"></section>
+  </div>
+</main>
+<footer><p>Doorway reads one or two public pages per business and obeys robots.txt. <span id="extras"></span></p>{% if demo %}<button type="button" class="textual" id="reset">Start the demo over</button>{% endif %}</footer>
+
+<dialog id="add" aria-labelledby="add-title">
+  <div class="title"><h2 id="add-title">Add businesses</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" id="tab-one" aria-controls="one-form" aria-selected="true">One business</button><button type="button" role="tab" id="tab-list" aria-controls="list-form" aria-selected="false">A whole list</button></div>
+  <form id="one-form" role="tabpanel" aria-labelledby="tab-one">
+    {% if demo %}<p class="small">The demo can’t visit real websites, so it scores only what you type here. The app you run yourself reads the site.</p>{% endif %}
+    <div class="fields"><label>Name<input name="name" maxlength="200" autocomplete="off"></label><label>Trade<input name="trade" maxlength="200" autocomplete="off" placeholder="Bakery"></label>
+    <label class="wide">Website<input name="website" maxlength="200" inputmode="url" autocomplete="off" autocapitalize="none" placeholder="callowaybakery.example"><small>Leave it blank if they don’t have one.</small></label>
+    <label>Google reviews<input name="reviews" inputmode="numeric" pattern="[0-9,]*" title="A number" autocomplete="off"></label><label>Years open<input name="years" inputmode="numeric" pattern="[0-9]*" title="A number" autocomplete="off"></label></div>
+    <button class="button solid">Add and check</button>
+  </form>
+  <form id="list-form" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <label>One business per line<textarea id="rows" name="list" rows="7" required placeholder="Calloway Bakery, callowaybakery.example&#10;Ortega Roofing, ortegaroofing.example">{% if demo %}{{ sample_list }}{% endif %}</textarea></label>
+    <p class="small">{% if demo %}These three are ready to try.{% else %}A name, a website, or both. Up to 200 at a time. Spreadsheets saved as CSV work too, with columns called name, website, trade, reviews and years.{% endif %}</p>
+    <div class="row"><button class="button solid">Add and check</button><label class="button">Open a CSV file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" class="hidden"></label></div>
+  </form>
+</dialog>
+<dialog id="sure" aria-labelledby="sure-title"><form method="dialog"><h2 id="sure-title">Remove <span id="sure-name"></span>?</h2><p>Its scores and visits go too. This can’t be undone.</p>
+  <div class="row"><button class="button solid" value="yes">Remove</button><button class="button" value="">Keep it</button></div></form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
