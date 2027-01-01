@@ -284,6 +284,7 @@ flowchart LR
 | `doorway/lists.py` | Turns a pasted list or CSV into businesses |
 | `doorway/app.py`, `schema.sql` | Flask routes and the SQLite tables |
 | `doorway/static/street.js` | Draws every shop as an SVG from its name and scores |
+| `version-1/` | The original CS50x project, kept as it was. It isn't maintained, so use version 2 |
 | `demo/` | Builds the live demo, and reads the real websites people try in it |
 
 There is no JavaScript framework and no build step.
@@ -322,7 +323,7 @@ Disallow: /
 
 Doorway was my idea for my final project in [CS50x](https://cs50.harvard.edu/x/) 2026. I wrote
 the first version myself in Python, Flask and SQLite: accounts, ten checks, two scores multiplied
-together and a visit log.
+together and a visit log. That code is in [`version-1/`](version-1).
 
 It worked, but it missed too much and it wasn't much to look at. So I kept going, with Claude
 Code as my tool for rebuilding and expanding it. Version 2 keeps the same idea and adds better
