@@ -8,12 +8,22 @@
 
 There's nothing to install, and the street you start on is invented. Type in a real website and it lands on the street with its score.
 
+**Tested on 101 real business websites.** On the 55 kept aside from tuning, it caught 9 of the 16
+dated ones, up from 5 in version 1, and wrongly flagged 4 good ones, up from 3. It's a small test, and
+[the full results](#how-good-is-it) say what it still misses.
+
 If you sell websites to local businesses in person, the best visit is a solid
 business with a tired website. Doorway takes a list of businesses, reads each
 homepage, and lines them up on a street in the order worth visiting. Taller
 buildings are more established. Worn, faded shops have more outdated websites.
 
 ![Clicking through a street of illustrated shops, reading why each one scored what it did, overruling a score, and switching to night](docs/tour.gif)
+
+**The bakery that scored zero.** An early version gave a real Miami bakery nothing for being
+established, even though its page says it has been open since 2001. The words were part of a picture,
+so the code never saw them. The only readable copy was the picture's hidden description, so now
+Doorway reads those too. It looks for Spanish as well, like "desde 2001". Real websites are messy,
+which is why every point shows what it was based on.
 
 [Set it up](#set-it-up) · [Your first street](#your-first-street) ·
 [How the scoring works](#how-the-scoring-works) · [Make it your own](#make-it-your-own) ·
