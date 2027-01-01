@@ -6,7 +6,7 @@
 // like the real app. The counts need a KV namespace bound as LIMITS; without it, it's off.
 
 const AGENT = 'DoorwayBot/2.0';
-const PER_VISITOR = 10, PER_DAY = 300, MAX_BYTES = 1_500_000, MAX_HOPS = 5, TIMEOUT = 20_000;
+const PER_VISITOR = 10, PER_DAY = 300, MAX_BYTES = 1_500_000, MAX_HOPS = 5, TIMEOUT = 12_000;
 
 class Stop extends Error {
   constructor(message, kind = 'unread') { super(message); this.kind = kind; }
@@ -59,12 +59,20 @@ export function homepage(text, own = '') {
   return new URL(`${url.protocol}//${host}/`);
 }
 
+/** One home gets a whole block of IPv6 addresses, so count the block (the first half). */
+export function network(address) {
+  if (!address.includes(':')) return address;
+  const [start, end] = address.toLowerCase().split('::').map(part => part.split(':').filter(Boolean));
+  const gap = end ? Array(Math.max(0, 8 - start.length - end.length)).fill('0') : [];
+  return [...start, ...gap, ...(end || [])].slice(0, 4).map(part => part.replace(/^0+(?=.)/, '')).join(':');
+}
+
 async function count(store, address) {
   const today = new Date().toISOString().slice(0, 10), keep = { expirationTtl: 172_800 };
   let salt = await store.get(`salt:${today}`);
   if (!salt) { salt = crypto.randomUUID(); await store.put(`salt:${today}`, salt, keep); }
   // Only a scrambled form of the visitor's address is kept, and only for two days.
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + address));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + network(address)));
   const visitor = `v:${today}:${[...new Uint8Array(digest)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')}`;
   const [mine, everyone] = (await Promise.all([store.get(visitor), store.get(`all:${today}`)])).map(Number);
   if (mine >= PER_VISITOR) throw new Stop(`That’s ${PER_VISITOR} sites today, the most this demo checks for one visitor. The app you run yourself has no limit.`, 'limit');
@@ -102,7 +110,7 @@ async function read(url, own) {
       continue;
     }
     if (answer.status >= 520 && answer.status <= 530) throw new Stop('Couldn’t connect to that site.', 'silent');
-    if ([401, 403, 429, 503].includes(answer.status)) throw new Stop('The site refused to be read by a tool, so look at it yourself.');
+    if ([401, 403, 429, 503].includes(answer.status)) throw new Stop('The site refused to be read by this demo. The app you run yourself may get further, or take a look yourself.');
     if ([404, 410].includes(answer.status)) throw new Stop('The website is gone (page not found).', 'gone');
     if (answer.status !== 200) throw new Stop(`The site answered with an error (${answer.status}).`);
     const type = answer.headers.get('Content-Type') || 'text/html';

@@ -26,11 +26,17 @@ ROBOTS = [
     ("User-agent: DoorwayBot\nDisallow: /\n\nUser-agent: *\nAllow: /", "/", False),
     ("User-agent: other\nUser-agent: *\nDisallow: /*?", "/?x=1", False),
 ]
+VISITORS = {
+    "203.0.113.7": "203.0.113.7",
+    "2001:db8:1:2:aaaa:bbbb:cccc:dddd": "2001:db8:1:2",
+    "2001:0db8:1:2::9": "2001:db8:1:2",
+    "2001:db8::9": "2001:db8:0:0",
+}
 SCRIPT = """
-import { homepage, obeys } from './check.mjs';
-const { sites, robots } = JSON.parse(process.argv[2]);
+import { homepage, network, obeys } from './check.mjs';
+const { sites, robots, visitors } = JSON.parse(process.argv[2]);
 const open = text => { try { return homepage(text, 'demo.test.dev').href; } catch { return null; } };
-console.log(JSON.stringify({ sites: sites.map(open), robots: robots.map(([rules, path]) => obeys(rules, path)) }));
+console.log(JSON.stringify({ sites: sites.map(open), robots: robots.map(([rules, path]) => obeys(rules, path)), visitors: visitors.map(network) }));
 """
 
 
@@ -38,8 +44,9 @@ console.log(JSON.stringify({ sites: sites.map(open), robots: robots.map(([rules,
 def test_the_demo_only_opens_public_homepages(tmp_path):
     shutil.copy(CHECK, tmp_path / "check.mjs")
     (tmp_path / "run.mjs").write_text(SCRIPT, encoding="utf-8")
-    asked = json.dumps({"sites": [*OPENS, *REFUSES], "robots": ROBOTS})
+    asked = json.dumps({"sites": [*OPENS, *REFUSES], "robots": ROBOTS, "visitors": list(VISITORS)})
     ran = subprocess.run(["node", tmp_path / "run.mjs", asked], capture_output=True, text=True, check=True)
     answer = json.loads(ran.stdout)
     assert answer["sites"] == [*OPENS.values(), *[None] * len(REFUSES)]
     assert answer["robots"] == [allowed for _, _, allowed in ROBOTS]
+    assert answer["visitors"] == list(VISITORS.values())
