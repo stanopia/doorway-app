@@ -323,7 +323,8 @@ Disallow: /
 
 Doorway was my idea for my final project in [CS50x](https://cs50.harvard.edu/x/) 2026. I wrote
 the first version myself in Python, Flask and SQLite: accounts, ten checks, two scores multiplied
-together and a visit log. That code is in [`version-1/`](version-1).
+together and a visit log. That code is in [`version-1/`](version-1), and
+[this video](https://youtu.be/qOv-OxVggN0) shows it working.
 
 It worked, but it missed too much and it wasn't much to look at. So I kept going, with Claude
 Code as my tool for rebuilding and expanding it. Version 2 keeps the same idea and adds better
