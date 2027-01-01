@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block body %}
+    <h1>{{ business.name }}</h1>
+    <p><a href="{{ business.url }}">{{ business.url }}</a></p>
+    <p>Established: {{ business.established }}/5. Outdated: {{ business.outdated }}/5.</p>
+    <ul>
+        {% for finding in findings %}
+            <li>{{ finding.detail }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Visits</h2>
+    <ul>
+        {% for visit in visits %}
+            <li>{{ visit.visited_on }}: {{ visit.outcome }}{% if visit.notes %} ({{ visit.notes }}){% endif %}</li>
+        {% endfor %}
+    </ul>
+    <form class="small-form mb-5" action="/visit" method="post">
+        <input name="id" type="hidden" value="{{ business.id }}">
+        <select class="form-select mb-3" name="outcome" aria-label="Outcome">
+            <option selected value="">Outcome</option>
+            {% for outcome in outcomes %}
+                <option value="{{ outcome }}">{{ outcome }}</option>
+            {% endfor %}
+        </select>
+        <input class="form-control mb-3" name="notes" placeholder="Notes" type="text" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Save today's visit</button>
+    </form>
+
+    <form action="/delete" method="post">
+        <input name="id" type="hidden" value="{{ business.id }}">
+        <button class="btn btn-outline-danger" type="submit">Delete business</button>
+    </form>
+{% endblock %}

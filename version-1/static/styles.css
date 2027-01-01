@@ -1,0 +1,9 @@
+/* Author: Stanislas Dubernard */
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.small-form {
+    max-width: 400px;
+}

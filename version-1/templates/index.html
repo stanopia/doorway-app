@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block body %}
+    <h1>Your doors, ranked</h1>
+    <p>The best doors are established businesses with outdated websites.</p>
+
+    <form class="small-form mb-5" action="/add" method="post">
+        <input class="form-control mb-3" name="name" placeholder="Business name" type="text" autocomplete="off" autofocus>
+        <input class="form-control mb-3" name="url" placeholder="Website, like example.com" type="text" autocomplete="off">
+        <input class="form-control mb-3" name="reviews" placeholder="Number of Google reviews (optional)" type="number" min="0">
+        <button class="btn btn-primary" type="submit">Add and check</button>
+    </form>
+
+    {% if businesses %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Business</th>
+                    <th>Established</th>
+                    <th>Outdated</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for business in businesses %}
+                    <tr>
+                        <td><a href="/business?id={{ business.id }}">{{ business.name }}</a></td>
+                        <td>{{ business.established }}/5</td>
+                        <td>{{ business.outdated }}/5</td>
+                        <td>{{ business.score }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
