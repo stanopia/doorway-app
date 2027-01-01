@@ -329,6 +329,14 @@ Disallow: /
   fits the rules where you live.
 - It never contacts anyone.
 
+## What's next
+
+These are planned, not built yet:
+
+1. **Start from a neighborhood.** Type in a place, and its street fills in with the businesses there instead of a list you bring yourself.
+2. **Plan the day.** Pick your doors and get them in the best order on a map, within opening hours.
+3. **Teach it to see.** Train a small model on pictures of homepages, to catch sites that look old but have modern code. That's the biggest thing version 2 misses.
+
 ## Where it came from
 
 Doorway was my idea for my final project in [CS50x](https://cs50.harvard.edu/x/) 2026. I wrote
