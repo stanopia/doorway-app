@@ -5,3 +5,4 @@ demo/dist/
 *.egg-info/
 build/
 .coverage
+demo/wrangler.toml
